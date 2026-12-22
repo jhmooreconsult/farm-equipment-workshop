@@ -1,0 +1,14 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"><title>Workshop photo resizer</title>
+<style>body{max-width:650px;margin:6vh auto;padding:20px;background:#182728;color:white;font:17px/1.55 system-ui}input,select,a{font:inherit;color:#183038;background:#ffcd57;border:0;border-radius:8px;padding:12px;max-width:90%;display:inline-block}img{display:block;max-width:100%;max-height:260px;margin:20px 0}section{border-top:1px solid #556;padding:15px 0;margin:20px 0}</style>
+<h1>Workshop photos</h1>Creates smaller JPEG copies on this device. Originals stay unchanged. No uploads. Choose the size first, then pick photos.<p>
+<select id="limit"><option value="600">Detail · under 600 KB</option><option value="200">Small · under 200 KB</option><option value="90">Tiny · under 90 KB</option></select><p>
+<input type=file accept="image/*" multiple id="pick"><p>Save each copy below, then attach the saved JPG in chat. If your browser cannot read a photo, try a screenshot of it.
+<main></main><script>
+pick.onchange=async()=>{let max=+limit.value*1000;for(let f of [...pick.files]){
+let el=document.querySelector('main').appendChild(document.createElement('section'));el.textContent=f.name+' …'
+let url=URL.createObjectURL(f)
+try{let im=new Image();im.src=url;await im.decode();let c=document.createElement('canvas'),b,s=Math.min(1,2000/Math.max(im.width,im.height))
+do{c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);b=await new Promise(r=>c.toBlob(r,'image/jpeg',.84));s*=.82}while(b.size>=max)
+let a=document.createElement('a'),out=new Image();out.src=a.href=URL.createObjectURL(b);a.download=f.name.replace(/\.[^.]*$/,'')+'-small.jpg';a.textContent='Save '+a.download;el.textContent=c.width+' × '+c.height+' · '+Math.ceil(b.size/1000)+' KB';el.append(out,a)
+}catch{el.textContent='Unable to read '+f.name+'. Try a screenshot.'}finally{URL.revokeObjectURL(url)}}}
+</script>
